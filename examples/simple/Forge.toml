@@ -1,0 +1,15 @@
+# A simple 3-target example: compile → test → package
+
+[targets.compile]
+commands = ["echo 'Compiling...' && mkdir -p build && echo 'compiled' > build/app"]
+inputs   = ["src/**/*.rs", "Cargo.toml"]
+
+[targets.test]
+commands     = ["echo 'Running tests...' && echo 'all tests passed'"]
+inputs       = ["src/**/*.rs", "tests/**/*.rs"]
+dependencies = ["compile"]
+
+[targets.package]
+commands     = ["echo 'Packaging...' && mkdir -p dist && cp build/app dist/app.tar.gz"]
+inputs       = ["build/app"]
+dependencies = ["test"]

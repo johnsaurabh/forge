@@ -1,0 +1,30 @@
+# A monorepo example: Go API + Python service + shared proto generation
+
+[targets.proto]
+commands = ["echo 'Generating protobuf bindings...'"]
+inputs   = ["proto/**/*.proto"]
+
+[targets.api_build]
+commands     = ["echo 'Building Go API service...'"]
+inputs       = ["api/**/*.go", "api/go.mod"]
+dependencies = ["proto"]
+
+[targets.api_test]
+commands     = ["echo 'Testing Go API service...'"]
+inputs       = ["api/**/*.go", "api/**/*_test.go"]
+dependencies = ["api_build"]
+
+[targets.worker_build]
+commands     = ["echo 'Building Python worker...'"]
+inputs       = ["worker/**/*.py", "worker/requirements.txt"]
+dependencies = ["proto"]
+
+[targets.worker_test]
+commands     = ["echo 'Testing Python worker...'"]
+inputs       = ["worker/**/*.py", "worker/tests/**/*.py"]
+dependencies = ["worker_build"]
+
+[targets.deploy]
+commands     = ["echo 'Building Docker images and pushing...'"]
+inputs       = ["api/Dockerfile", "worker/Dockerfile"]
+dependencies = ["api_test", "worker_test"]
